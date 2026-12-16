@@ -69,7 +69,7 @@ struct {
 
 // The formatter wants to re-order these includes, but doing so is incorrect:
 // clang-format off
-#if defined(TARGET_BAREMETAL_AARCH64)
+#if defined(TARGET_BAREMETAL_AARCH64) && !defined(__silica__)
 #include "aarch64/fmv/baremetal.inc"
 #elif defined(__APPLE__)
 #include "aarch64/fmv/apple.inc"

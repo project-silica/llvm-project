@@ -118,7 +118,7 @@
 #    include <__locale_dir/support/openbsd.h>
 #  elif defined(_LIBCPP_MSVCRT_LIKE)
 #    include <__locale_dir/support/windows.h>
-#  elif defined(__Fuchsia__)
+#  elif defined(__Fuchsia__) || defined(__silica__)
 #    include <__locale_dir/support/fuchsia.h>
 #  elif _LIBCPP_LIBC_LLVM_LIBC
 #    include <__locale_dir/support/llvm_libc.h>
