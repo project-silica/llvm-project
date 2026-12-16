@@ -102,6 +102,7 @@ static_library("Driver") {
     "ToolChains/SPIRVOpenMP.cpp",
     "ToolChains/SYCL.cpp",
     "ToolChains/Serenity.cpp",
+    "ToolChains/Silica.cpp",
     "ToolChains/Solaris.cpp",
     "ToolChains/TCE.cpp",
     "ToolChains/UEFI.cpp",

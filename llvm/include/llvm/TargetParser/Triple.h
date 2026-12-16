@@ -312,6 +312,7 @@ public:
     Managarm,
     NetBSD,
     OpenBSD,
+    Silica,
     Solaris,
     UEFI,
     Win32,
@@ -950,6 +951,8 @@ public:
   bool isVulkanOS() const { return getOS() == Triple::Vulkan; }
 
   bool isOSManagarm() const { return getOS() == Triple::Managarm; }
+
+  bool isOSSilica() const { return getOS() == Triple::Silica; }
 
   bool isOSFirmware() const { return getOS() == Triple::Firmware; }
 

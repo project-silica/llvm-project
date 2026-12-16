@@ -1,0 +1,23 @@
+# GNU Autoconf config.sub recognition rule for Silica OS targets:
+#   x86_64-unknown-silica, aarch64-unknown-silica, riscv64-unknown-silica
+#
+# Apply to upstream Autoconf packages' build-aux/config.sub in the OS-matching
+# case statement (right alongside fuchsia* | managarm*):
+#
+#   | fuchsia* | managarm* | silica* \
+#
+# Canonical target triples accepted:
+#   x86_64-unknown-silica
+#   aarch64-unknown-silica
+#   riscv64-unknown-silica
+--- a/config.sub
++++ b/config.sub
+@@ -1748,7 +1748,7 @@ case $os in
+ 	     | onefs* | tirtos* | phoenix* | fuchsia* | redox* | bme* \
+ 	     | midnightbsd* | amdhsa* | unleashed* | emscripten* | wasi* \
+ 	     | nsk* | powerunix* | genode* | zvmoe* | qnx* | emx* | zephyr* \
+-	     | fiwix* | mlibc* | cos* | mbr* | ironclad* )
++	     | fiwix* | mlibc* | cos* | mbr* | ironclad* | silica* )
+ 		;;
+ 	# This one is extra strict with allowed versions
+ 	sco3.2v2 | sco3.2v[4-9]* | sco5v6*)

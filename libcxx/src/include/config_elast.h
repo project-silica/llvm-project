@@ -27,8 +27,8 @@
 #  define _LIBCPP_ELAST __ELASTERROR
 #elif defined(__NuttX__)
 // No _LIBCPP_ELAST needed on NuttX
-#elif defined(__Fuchsia__)
-// No _LIBCPP_ELAST needed on Fuchsia
+#elif defined(__Fuchsia__) || defined(__silica__)
+// No _LIBCPP_ELAST needed on Fuchsia or Silica
 #elif defined(__wasi__)
 // No _LIBCPP_ELAST needed on WASI
 #elif defined(__EMSCRIPTEN__)
