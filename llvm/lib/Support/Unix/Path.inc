@@ -50,6 +50,8 @@ extern char **environ;
 #endif
 #elif defined(__DragonFly__)
 #include <sys/mount.h>
+#elif defined(__silica__)
+#include <sys/file.h>
 #elif defined(__MVS__)
 #include "llvm/Support/AutoConvert.h"
 #include <sys/ps.h>
@@ -569,6 +571,9 @@ static bool is_local_impl(struct STATVFS &Vfs) {
   // The file system can have an arbitrary structure on z/OS; must go with the
   // conservative answer.
   return false;
+#elif defined(__silica__)
+  // Every file system is served on the machine itself.
+  return true;
 #else
   return !!(STATVFS_F_FLAG(Vfs) & MNT_LOCAL);
 #endif
@@ -1316,6 +1321,39 @@ Expected<size_t> readNativeFileSlice(file_t FD, MutableArrayRef<char> Buf,
   return NumRead;
 }
 
+#if defined(__silica__)
+// A lock is on the whole file.
+static int lockOperation(LockKind Kind) {
+  return Kind == LockKind::Exclusive ? LOCK_EX : LOCK_SH;
+}
+
+std::error_code tryLockFile(int FD, std::chrono::milliseconds Timeout,
+                            LockKind Kind) {
+  auto End = std::chrono::steady_clock::now() + Timeout;
+  do {
+    if (::flock(FD, lockOperation(Kind) | LOCK_NB) != -1)
+      return std::error_code();
+    if (errno != EWOULDBLOCK)
+      return errnoAsErrorCode();
+    if (Timeout.count() == 0)
+      break;
+    usleep(1000);
+  } while (std::chrono::steady_clock::now() < End);
+  return make_error_code(errc::no_lock_available);
+}
+
+std::error_code lockFile(int FD, LockKind Kind) {
+  if (::flock(FD, lockOperation(Kind)) != -1)
+    return std::error_code();
+  return errnoAsErrorCode();
+}
+
+std::error_code unlockFile(int FD) {
+  if (::flock(FD, LOCK_UN) != -1)
+    return std::error_code();
+  return errnoAsErrorCode();
+}
+#else
 std::error_code tryLockFile(int FD, std::chrono::milliseconds Timeout,
                             LockKind Kind) {
   auto Start = std::chrono::steady_clock::now();
@@ -1375,6 +1413,8 @@ std::error_code unlockFile(int FD) {
     return std::error_code();
   return errnoAsErrorCode();
 }
+
+#endif
 
 std::error_code closeFile(file_t &F) {
   sandbox::violationIfEnabled();
