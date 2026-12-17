@@ -142,6 +142,13 @@ endif()
 
 add_subdirectory(BLAKE3)
 
+# Silica has no sockets in its file systems.
+if( CMAKE_SYSTEM_NAME STREQUAL "Silica" )
+  set(LLVM_OPTIONAL_SOURCES raw_socket_stream.cpp)
+else()
+  set(raw_socket_stream_source raw_socket_stream.cpp)
+endif()
+
 add_llvm_component_library(LLVMSupport
   ABIBreak.cpp
   AMDGPUMetadata.cpp
@@ -293,7 +300,7 @@ add_llvm_component_library(LLVMSupport
   raw_os_ostream.cpp
   raw_ostream.cpp
   raw_ostream_proxy.cpp
-  raw_socket_stream.cpp
+  ${raw_socket_stream_source}
   regcomp.c
   regerror.c
   regexec.c
