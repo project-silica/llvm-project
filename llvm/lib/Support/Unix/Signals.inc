@@ -429,10 +429,12 @@ static void SignalHandler(int Sig, siginfo_t *Info, void *Context) {
   // instead of recursing in the signal handler.
   sys::unregisterHandlers();
 
+#if !defined(__silica__)
   // Unmask all potentially blocked kill signals.
   sigset_t SigMask;
   sigfillset(&SigMask);
   sigprocmask(SIG_UNBLOCK, &SigMask, nullptr);
+#endif
 
   {
     RemoveFilesToRemove();
@@ -561,7 +563,7 @@ void llvm::sys::AddSignalHandler(sys::SignalHandlerCallback FnPtr, void *Cookie,
 #if ENABLE_BACKTRACES && defined(HAVE_BACKTRACE) &&                            \
     (defined(__linux__) || defined(__FreeBSD__) ||                             \
      defined(__FreeBSD_kernel__) || defined(__NetBSD__) ||                     \
-     defined(__OpenBSD__) || defined(__DragonFly__))
+     defined(__OpenBSD__) || defined(__DragonFly__) || defined(__silica__))
 struct DlIteratePhdrData {
   void **StackTrace;
   int depth;

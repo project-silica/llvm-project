@@ -100,6 +100,10 @@ std::string x86::getX86TargetCPU(const Driver &D, const ArgList &Args,
   if (Triple.isAndroid())
     return Is64Bit ? "x86-64" : "i686";
 
+  // Silica x86_64 requires x86-64-v3 (AVX2, BMI2, FMA, cmpxchg16b).
+  if (Is64Bit && Triple.isOSSilica())
+    return "x86-64-v3";
+
   // Everything else goes to x86-64 in 64-bit mode.
   if (Is64Bit)
     return "x86-64";
