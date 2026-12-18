@@ -218,6 +218,11 @@ private:
 } // namespace
 
 std::error_code Process::FixupStandardFileDescriptors() {
+#if defined(__silica__)
+  // Silica provides capability-scoped stdio descriptors at startup with no
+  // ambient /dev/null device node.
+  return std::error_code();
+#else
   int NullFD = -1;
   FDCloser FDC(NullFD);
   const int StandardFDs[] = {STDIN_FILENO, STDOUT_FILENO, STDERR_FILENO};
@@ -249,9 +254,17 @@ std::error_code Process::FixupStandardFileDescriptors() {
       return errnoAsErrorCode();
   }
   return std::error_code();
+#endif
 }
 
 std::error_code Process::SafelyCloseFileDescriptor(int FD) {
+#if defined(__silica__)
+  // Silica has no POSIX asynchronous signals; close(2) cannot be interrupted by
+  // signal delivery.
+  if (::close(FD) < 0)
+    return errnoAsErrorCode();
+  return std::error_code();
+#else
   // Create a signal set filled with *all* signals.
   sigset_t FullSet, SavedSet;
   if (sigfillset(&FullSet) < 0 || sigfillset(&SavedSet) < 0)
@@ -284,6 +297,7 @@ std::error_code Process::SafelyCloseFileDescriptor(int FD) {
   if (ErrnoFromClose)
     return std::error_code(ErrnoFromClose, std::generic_category());
   return std::error_code(EC, std::generic_category());
+#endif
 }
 
 bool Process::StandardInIsUserInput() {

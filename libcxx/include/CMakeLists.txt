@@ -554,6 +554,7 @@ set(files
   __locale_dir/support/no_locale/formatting.h
   __locale_dir/support/no_locale/strtonum.h
   __locale_dir/support/openbsd.h
+  __locale_dir/support/silica.h
   __locale_dir/support/windows.h
   __locale_dir/time.h
   __locale_dir/wbuffer_convert.h
@@ -1323,6 +1324,7 @@ set(files
   __cxx03/__locale_dir/locale_base_api/musl.h
   __cxx03/__locale_dir/locale_base_api/newlib.h
   __cxx03/__locale_dir/locale_base_api/openbsd.h
+  __cxx03/__locale_dir/locale_base_api/silica.h
   __cxx03/__locale_dir/locale_base_api/win32.h
   __cxx03/__math/abs.h
   __cxx03/__math/copysign.h

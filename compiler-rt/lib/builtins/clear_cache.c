@@ -201,6 +201,10 @@ void __clear_cache(void *start, void *end) {
   arg.len = (uintptr_t)end - (uintptr_t)start;
 
   sysarch(RISCV_SYNC_ICACHE, &arg);
+#elif defined(__riscv) && defined(__silica__)
+  (void)start;
+  (void)end;
+  __asm__ volatile("fence.i" ::: "memory");
 #elif defined(__ve__)
   __asm__ volatile("fencec 2");
 #elif defined(__hexagon__)

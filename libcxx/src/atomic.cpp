@@ -73,6 +73,10 @@
 
 #  include <zircon/syscalls.h>
 
+#elif defined(__silica__)
+
+#  include <silica/futex.h>
+
 #else // <- Add other operating systems here
 
 // Baseline needs no new headers
@@ -358,6 +362,29 @@ static void __platform_wait_on_address(void const* __ptr, void const* __val, May
 template <std::size_t _Size>
 static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
   _zx_futex_wake(__get_zx_futex<_Size>(__ptr), __notify_one ? 1 : UINT32_MAX);
+}
+
+#elif defined(__silica__)
+
+template <std::size_t _Size, class MaybeTimeout>
+static void __platform_wait_on_address(void const* __ptr, void const* __val, MaybeTimeout maybe_timeout_ns) {
+  static_assert(_Size == 4, "Can only wait on 4 bytes value");
+  int __expected;
+  std::memcpy(&__expected, __val, _Size);
+  if constexpr (is_same_v<MaybeTimeout, NoTimeout>) {
+    silica_futex_wait(static_cast<int const*>(__ptr), __expected, 0, 0, 0);
+  } else {
+    auto __ns = static_cast<int64_t>(maybe_timeout_ns);
+    if (__ns < 0)
+      __ns = 0;
+    silica_futex_wait(static_cast<int const*>(__ptr), __expected, 1, __ns / 1'000'000'000, __ns % 1'000'000'000);
+  }
+}
+
+template <std::size_t _Size>
+static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
+  static_assert(_Size == 4, "Can only wake up on 4 bytes value");
+  silica_futex_wake(static_cast<int const*>(__ptr), __notify_one ? 0 : 1);
 }
 
 #else // <- Add other operating systems here

@@ -31,7 +31,9 @@
 #endif
 
 #include <dirent.h>
+#ifndef __silica__
 #include <pwd.h>
+#endif
 
 #ifdef __APPLE__
 #include <copyfile.h>
@@ -51,6 +53,7 @@ extern char **environ;
 #elif defined(__DragonFly__)
 #include <sys/mount.h>
 #elif defined(__silica__)
+#include <silica/flock.h>
 #include <sys/file.h>
 #elif defined(__MVS__)
 #include "llvm/Support/AutoConvert.h"
@@ -328,6 +331,10 @@ std::string getMainExecutable(const char *argv0, void *MainAddr) {
       return std::string(real_path);
     break; // Found entry, but realpath failed.
   }
+#elif defined(__silica__)
+  if (argv0 && argv0[0] != '\0')
+    return std::string(argv0);
+  return "";
 #elif defined(HAVE_DLOPEN)
   // Use dladdr to get executable path if available.
   Dl_info DLInfo;
@@ -709,6 +716,10 @@ static void expandTildeExpr(SmallVectorImpl<char> &Path) {
 
   // This is a string of the form ~username/, look up this user's entry in the
   // password database.
+#ifdef __silica__
+  // Silica has no POSIX user database (/etc/passwd); leave ~username unexpanded.
+  return;
+#else
   std::unique_ptr<char[]> Buf;
   long BufSize = sysconf(_SC_GETPW_R_SIZE_MAX);
   if (BufSize <= 0)
@@ -728,6 +739,7 @@ static void expandTildeExpr(SmallVectorImpl<char> &Path) {
   Path.clear();
   Path.append(Entry->pw_dir, Entry->pw_dir + strlen(Entry->pw_dir));
   llvm::sys::path::append(Path, Storage);
+#endif
 }
 
 void expand_tilde(const Twine &path, SmallVectorImpl<char> &dest) {
@@ -1036,7 +1048,7 @@ ErrorOr<basic_file_status> directory_entry::status() const {
 // FreeBSD optionally provides /proc/self/fd, but it is incompatible with
 // Linux. The thing to use is realpath.
 //
-#if !defined(__FreeBSD__) && !defined(__OpenBSD__)
+#if !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__silica__)
 #define TRY_PROC_SELF_FD
 #endif
 
@@ -1322,24 +1334,27 @@ Expected<size_t> readNativeFileSlice(file_t FD, MutableArrayRef<char> Buf,
 }
 
 #if defined(__silica__)
-// A lock is on the whole file.
+// A lock is on the whole file, backed by a kernel Notification on Silica
+// (zero clock-polling loops).
 static int lockOperation(LockKind Kind) {
   return Kind == LockKind::Exclusive ? LOCK_EX : LOCK_SH;
 }
 
 std::error_code tryLockFile(int FD, std::chrono::milliseconds Timeout,
                             LockKind Kind) {
-  auto End = std::chrono::steady_clock::now() + Timeout;
-  do {
+  if (Timeout.count() <= 0) {
     if (::flock(FD, lockOperation(Kind) | LOCK_NB) != -1)
       return std::error_code();
-    if (errno != EWOULDBLOCK)
-      return errnoAsErrorCode();
-    if (Timeout.count() == 0)
-      break;
-    usleep(1000);
-  } while (std::chrono::steady_clock::now() < End);
-  return make_error_code(errc::no_lock_available);
+    if (errno == EWOULDBLOCK)
+      return make_error_code(errc::no_lock_available);
+    return errnoAsErrorCode();
+  }
+  uint64_t Ns = static_cast<uint64_t>(Timeout.count()) * 1000000ULL;
+  if (::silica_flock_timed(FD, lockOperation(Kind), Ns) != -1)
+    return std::error_code();
+  if (errno == EWOULDBLOCK || errno == ETIMEDOUT)
+    return make_error_code(errc::no_lock_available);
+  return errnoAsErrorCode();
 }
 
 std::error_code lockFile(int FD, LockKind Kind) {
@@ -1533,6 +1548,7 @@ namespace path {
 bool home_directory(SmallVectorImpl<char> &result) {
   std::unique_ptr<char[]> Buf;
   char *RequestedDir = getenv("HOME");
+#ifndef __silica__
   if (!RequestedDir) {
     long BufSize = sysconf(_SC_GETPW_R_SIZE_MAX);
     if (BufSize <= 0)
@@ -1544,6 +1560,7 @@ bool home_directory(SmallVectorImpl<char> &result) {
     if (pw && pw->pw_dir)
       RequestedDir = pw->pw_dir;
   }
+#endif
   if (!RequestedDir)
     return false;
 
@@ -1634,6 +1651,12 @@ static const char *getEnvTempDir() {
 }
 
 static const char *getDefaultTempDir(bool ErasedOnReboot) {
+#if defined(__silica__)
+  // Silica has no ambient /tmp or /var/tmp namespace; callers must pass a
+  // granted temporary directory via TMPDIR/TMP/TEMP/TEMPDIR.
+  (void)ErasedOnReboot;
+  return "";
+#else
 #ifdef P_tmpdir
   if ((bool)P_tmpdir)
     return P_tmpdir;
@@ -1642,6 +1665,7 @@ static const char *getDefaultTempDir(bool ErasedOnReboot) {
   if (ErasedOnReboot)
     return "/tmp";
   return "/var/tmp";
+#endif
 }
 
 void system_temp_directory(bool ErasedOnReboot, SmallVectorImpl<char> &Result) {

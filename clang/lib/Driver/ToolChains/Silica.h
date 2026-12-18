@@ -76,6 +76,11 @@ public:
     return "ld-silica.so";
   }
 
+  LangOptions::StackProtectorMode
+  GetDefaultStackProtectorLevel(bool KernelOrKext) const override {
+    return LangOptions::SSPStrong;
+  }
+
   std::string computeSysRoot() const override;
 
   bool IsAArch64OutlineAtomicsDefault(

@@ -1021,6 +1021,8 @@ path __temp_directory_path(error_code* ec) {
   if (ret == nullptr) {
 #  if defined(__ANDROID__)
     ret = "/data/local/tmp";
+#  elif defined(__silica__)
+    return err.report(errc::no_such_file_or_directory, "no temporary directory environment variable set");
 #  else
     ret = "/tmp";
 #  endif

@@ -50,6 +50,23 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   Args.ClaimAllArgs(options::OPT_emit_llvm);
   Args.ClaimAllArgs(options::OPT_w);
 
+  switch (Triple.getArch()) {
+  case llvm::Triple::x86_64:
+    CmdArgs.push_back("-m");
+    CmdArgs.push_back("elf_x86_64");
+    break;
+  case llvm::Triple::aarch64:
+    CmdArgs.push_back("-m");
+    CmdArgs.push_back("aarch64elf");
+    break;
+  case llvm::Triple::riscv64:
+    CmdArgs.push_back("-m");
+    CmdArgs.push_back("elf64lriscv");
+    break;
+  default:
+    break;
+  }
+
   CmdArgs.push_back("-z");
   CmdArgs.push_back("max-page-size=4096");
   CmdArgs.push_back("-z");
@@ -59,6 +76,8 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back("--eh-frame-hdr");
     CmdArgs.push_back("--build-id");
     CmdArgs.push_back("--hash-style=gnu");
+    CmdArgs.push_back("-z");
+    CmdArgs.push_back("relro");
   }
 
   if (Triple.isAArch64()) {
@@ -68,6 +87,10 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
         (CPU.empty() || CPU == "generic" || CPU == "cortex-a53"))
       CmdArgs.push_back("--fix-cortex-a53-843419");
   }
+
+  if (Triple.isRISCV64() &&
+      !Args.hasFlag(options::OPT_mrelax, options::OPT_mno_relax, true))
+    CmdArgs.push_back("--no-relax");
 
   std::string SysRoot = TC.computeSysRoot();
   if (!SysRoot.empty())
@@ -171,8 +194,6 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
 Silica::Silica(const Driver &D, const llvm::Triple &Triple, const ArgList &Args)
     : Generic_ELF(D, Triple, Args) {
-  getProgramPaths().push_back(D.Dir);
-
   std::string SysRoot = computeSysRoot();
   if (!SysRoot.empty()) {
     SmallString<128> LibPath(SysRoot);
@@ -209,7 +230,7 @@ ToolChain::RuntimeLibType Silica::GetRuntimeLibType(const ArgList &Args) const {
 ToolChain::CXXStdlibType Silica::GetCXXStdlibType(const ArgList &Args) const {
   if (Arg *A = Args.getLastArg(options::OPT_stdlib_EQ)) {
     StringRef Value = A->getValue();
-    if (Value != "libc++")
+    if (Value != "libc++" && Value != "platform")
       getDriver().Diag(diag::err_drv_invalid_stdlib_name)
           << A->getAsString(Args);
   }
@@ -277,13 +298,8 @@ void Silica::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
   if (!SysRoot.empty()) {
     SmallString<128> P(SysRoot);
     llvm::sys::path::append(P, "include");
-    if (TryAddLibcxx(P))
-      return;
+    TryAddLibcxx(P);
   }
-
-  SmallString<128> DriverInc(getDriver().Dir);
-  llvm::sys::path::append(DriverInc, "..", "include");
-  TryAddLibcxx(DriverInc);
 }
 
 void Silica::AddCXXStdlibLibArgs(const ArgList &Args,

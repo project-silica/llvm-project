@@ -41,8 +41,13 @@ _LIBCPP_BEGIN_EXPLICIT_ABI_ANNOTATIONS
 #if defined(_LIBCPP_USING_GETENTROPY)
 
 random_device::random_device(const string& __token) {
+#if defined(__silica__)
+  if (__token != "/dev/urandom" && !__token.empty() && __token != "silica")
+    std::__throw_system_error(ENOENT, ("random device not supported " + __token).c_str());
+#else
   if (__token != "/dev/urandom")
     std::__throw_system_error(ENOENT, ("random device not supported " + __token).c_str());
+#endif
 }
 
 random_device::~random_device() {}
@@ -147,7 +152,7 @@ double random_device::entropy() const noexcept {
     return std::numeric_limits<result_type>::digits;
 
   return ent;
-#elif defined(_LIBCPP_USING_ARC4_RANDOM) || defined(_LIBCPP_USING_FUCHSIA_CPRNG)
+#elif defined(_LIBCPP_USING_ARC4_RANDOM) || defined(_LIBCPP_USING_FUCHSIA_CPRNG) || defined(__silica__)
   return std::numeric_limits<result_type>::digits;
 #else
   return 0;
