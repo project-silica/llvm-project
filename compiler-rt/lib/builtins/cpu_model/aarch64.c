@@ -43,6 +43,8 @@ _Bool __aarch64_have_lse_atomics
 #elif defined(__Fuchsia__)
 #include "aarch64/hwcap.inc"
 #include "aarch64/lse_atomics/fuchsia.inc"
+#elif defined(__silica__)
+#include "aarch64/lse_atomics/silica.inc"
 #elif defined(__ANDROID__)
 #include <sys/auxv.h>
 #include "aarch64/hwcap.inc"
@@ -78,6 +80,8 @@ struct {
 #include "aarch64/fmv/elf_aux_info.inc"
 #elif defined(__Fuchsia__)
 #include "aarch64/fmv/fuchsia.inc"
+#elif defined(__silica__)
+#include "aarch64/fmv/silica.inc"
 #elif defined(__ANDROID__)
 #include "aarch64/fmv/hwcap.inc"
 #include "aarch64/fmv/android.inc"
