@@ -6,19 +6,19 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef LLVM_CLANG_BASIC_SILICA_H
-#define LLVM_CLANG_BASIC_SILICA_H
+#ifndef LLVM_TARGETPARSER_SILICA_H
+#define LLVM_TARGETPARSER_SILICA_H
 
 #include "llvm/TargetParser/Triple.h"
 
-namespace clang {
+namespace llvm {
 // Check the spelling as well as the machine. An ISA alias or an environment
 // suffix can select a different ABI or a different runtime directory.
-inline bool isSilicaTarget(const llvm::Triple &T) {
+inline bool isSilicaTarget(const Triple &T) {
   return T.str() == "amd64-projectsilica-silica" ||
          T.str() == "aarch64-projectsilica-silica" ||
          T.str() == "riscv64-projectsilica-silica";
 }
-} // namespace clang
+} // namespace llvm
 
 #endif

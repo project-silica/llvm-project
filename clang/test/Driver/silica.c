@@ -96,3 +96,6 @@
 // RUN: not %clang -cc1 -triple i686-projectsilica-silica -fsyntax-only %s
 // RUN: not %clang -cc1 -triple riscv32-projectsilica-silica -fsyntax-only %s
 // RUN: not %clang -cc1 -triple amd64-projectsilica-silica-gnux32 -fsyntax-only %s
+// RUN: not %clang -cc1as -triple i686-projectsilica-silica -filetype obj -o %t.o %S/Inputs/silica-empty.s
+// RUN: not %clang -cc1as -triple riscv32-projectsilica-silica -filetype obj -o %t.o %S/Inputs/silica-empty.s
+// RUN: %clang -cc1as -triple amd64-projectsilica-silica -filetype obj -o %t.o %S/Inputs/silica-empty.s
