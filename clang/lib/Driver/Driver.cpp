@@ -695,6 +695,9 @@ static llvm::Triple computeTargetTriple(const Driver &D, StringRef TargetTriple,
   }
 #endif
 
+  if (Target.isOSSilica() && Target.getVendor() != llvm::Triple::ProjectSilica)
+    D.Diag(diag::err_target_unknown_triple) << Target.str();
+
   // Currently the only architecture supported by *-uefi triples are x86_64.
   if (Target.isUEFI() && Target.getArch() != llvm::Triple::x86_64)
     D.Diag(diag::err_target_unknown_triple) << Target.str();

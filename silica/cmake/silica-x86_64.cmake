@@ -1,4 +1,4 @@
-# Building for x86_64-unknown-silica with the compiler and the C library that
+# Building for x86_64-projectsilica-silica with the compiler and the C library that
 # os/tools/toolchain.sh makes. Given as CMAKE_TOOLCHAIN_FILE.
 #
 # What a check asks for is linked as any program is: a function or library
@@ -10,7 +10,7 @@ set(CMAKE_SYSTEM_NAME Silica)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 
 foreach(_LANG C CXX ASM)
-  set(CMAKE_${_LANG}_COMPILER_TARGET x86_64-unknown-silica)
+  set(CMAKE_${_LANG}_COMPILER_TARGET x86_64-projectsilica-silica)
   set(CMAKE_${_LANG}_FLAGS_INIT "-march=x86-64-v3 -fPIC")
 endforeach()
 set(CMAKE_C_COMPILER "${_WS}/target/llvm-silica/bin/clang")
@@ -18,4 +18,4 @@ set(CMAKE_CXX_COMPILER "${_WS}/target/llvm-silica/bin/clang++")
 set(CMAKE_ASM_COMPILER "${_WS}/target/llvm-silica/bin/clang")
 set(CMAKE_AR "${_WS}/target/llvm-silica/bin/llvm-ar" CACHE FILEPATH "" FORCE)
 set(CMAKE_RANLIB "${_WS}/target/llvm-silica/bin/llvm-ranlib" CACHE FILEPATH "" FORCE)
-set(CMAKE_SYSROOT "${_WS}/target/sysroot-x86_64-unknown-silica")
+set(CMAKE_SYSROOT "${_WS}/target/sysroot-x86_64-projectsilica-silica")

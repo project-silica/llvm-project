@@ -1,5 +1,5 @@
 # Canonical CMake platform module for Silica OS (CMAKE_SYSTEM_NAME=Silica).
-# Zero Linux/Generic masquerades: targets *-unknown-silica directly.
+# Zero Linux/Generic masquerades: targets *-projectsilica-silica directly.
 
 set(SILICA 1)
 set(UNIX 0)

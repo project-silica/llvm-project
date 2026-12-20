@@ -111,6 +111,8 @@ void addCygMingDefines(const LangOptions &Opts, MacroBuilder &Builder) {
 std::unique_ptr<TargetInfo> AllocateTarget(const llvm::Triple &Triple,
                                            const TargetOptions &Opts) {
   llvm::Triple::OSType os = Triple.getOS();
+  if (Triple.isOSSilica() && Triple.getVendor() != llvm::Triple::ProjectSilica)
+    return nullptr;
 
   switch (Triple.getArch()) {
   default:
