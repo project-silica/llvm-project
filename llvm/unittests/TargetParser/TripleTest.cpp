@@ -18,7 +18,7 @@ using namespace llvm;
 namespace {
 
 TEST(TripleTest, ProjectSilica) {
-  for (StringRef Arch : {"x86_64", "aarch64", "riscv64"}) {
+  for (StringRef Arch : {"amd64", "aarch64", "riscv64"}) {
     std::string Name = (Arch + "-projectsilica-silica").str();
     Triple T(Name);
     EXPECT_EQ(Triple::ProjectSilica, T.getVendor());
@@ -27,7 +27,7 @@ TEST(TripleTest, ProjectSilica) {
     EXPECT_EQ(Name, Triple::normalize(Name));
     EXPECT_EQ(Name, Triple::normalize((Arch + "-silica-projectsilica").str()));
   }
-  EXPECT_EQ(Triple::UnknownVendor, Triple("x86_64-unknown-silica").getVendor());
+  EXPECT_EQ(Triple::UnknownVendor, Triple("amd64-unknown-silica").getVendor());
 }
 
 TEST(TripleTest, BasicParsing) {
@@ -1482,7 +1482,7 @@ TEST(TripleTest, ParsedIDs) {
   EXPECT_EQ(Triple::Managarm, T.getOS());
   EXPECT_EQ(Triple::Mlibc, T.getEnvironment());
 
-  T = Triple("x86_64-unknown-silica");
+  T = Triple("amd64-unknown-silica");
   EXPECT_EQ(Triple::x86_64, T.getArch());
   EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
   EXPECT_EQ(Triple::Silica, T.getOS());

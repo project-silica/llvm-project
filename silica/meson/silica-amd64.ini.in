@@ -1,9 +1,9 @@
-# Meson cross-file template for x86_64-projectsilica-silica.
+# Meson cross-file template for amd64-projectsilica-silica.
 # Substitute @LLVM_BIN@ and @SYSROOT@ via tools/toolchain.sh.
 
 [binaries]
-c = ['@LLVM_BIN@/clang', '--target=x86_64-projectsilica-silica', '--sysroot=@SYSROOT@']
-cpp = ['@LLVM_BIN@/clang++', '--target=x86_64-projectsilica-silica', '--sysroot=@SYSROOT@']
+c = ['@LLVM_BIN@/clang', '--target=amd64-projectsilica-silica', '--sysroot=@SYSROOT@']
+cpp = ['@LLVM_BIN@/clang++', '--target=amd64-projectsilica-silica', '--sysroot=@SYSROOT@']
 ar = '@LLVM_BIN@/llvm-ar'
 ranlib = '@LLVM_BIN@/llvm-ranlib'
 strip = '@LLVM_BIN@/llvm-strip'
@@ -12,13 +12,11 @@ ld = '@LLVM_BIN@/ld.lld'
 pkg-config = 'false'
 
 [built-in options]
-c_args = ['-march=x86-64-v3']
-cpp_args = ['-march=x86-64-v3']
 c_link_args = ['-fuse-ld=lld']
 cpp_link_args = ['-fuse-ld=lld']
 
 [host_machine]
 system = 'silica'
 cpu_family = 'x86_64'
-cpu = 'x86_64'
+cpu = 'amd64'
 endian = 'little'

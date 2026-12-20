@@ -18,6 +18,7 @@
 #include "llvm/MC/MCObjectWriter.h"
 #include "llvm/Support/Regex.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/TargetParser/Silica.h"
 #include <cassert>
 #include <vector>
 using namespace llvm;
@@ -130,6 +131,15 @@ const Target *TargetRegistry::lookupTarget(StringRef ArchName,
     }
 
     TheTarget = &*I;
+    if (TheTriple.isOSSilica()) {
+      // A backend override must agree with the declared port. Preserve the
+      // canonical spelling, which also selects the installed runtime.
+      if (!isSilicaTarget(TheTriple) || !I->ArchMatchFn(TheTriple.getArch())) {
+        Error = "requested backend incompatible with Silica triple " + TheTriple.str();
+        return nullptr;
+      }
+      return TheTarget;
+    }
 
     // Adjust the triple to match (if known), otherwise stick with the
     // given triple.
@@ -152,6 +162,10 @@ const Target *TargetRegistry::lookupTarget(StringRef ArchName,
 
 const Target *TargetRegistry::lookupTarget(const Triple &TT,
                                            std::string &Error) {
+  if (TT.isOSSilica() && !isSilicaTarget(TT)) {
+    Error = "unsupported Silica target " + TT.str();
+    return nullptr;
+  }
   // Provide special warning when no targets are initialized.
   if (targets().begin() == targets().end()) {
     Error = "Unable to find target for this triple (no targets are registered)";

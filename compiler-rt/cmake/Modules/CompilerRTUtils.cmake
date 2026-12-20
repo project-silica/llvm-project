@@ -423,6 +423,11 @@ macro(construct_compiler_rt_default_triple)
 
   # Map various forms of the architecture names to the canonical forms
   # (as they are used by clang, see getArchNameForCompilerRTLib).
+  if(COMPILER_RT_DEFAULT_TARGET_TRIPLE STREQUAL "amd64-projectsilica-silica")
+    # Select the LP64 sources without changing the runtime installation triple.
+    set(COMPILER_RT_DEFAULT_TARGET_ARCH "x86_64")
+  endif()
+
   if("${COMPILER_RT_DEFAULT_TARGET_ARCH}" MATCHES "^i.86$")
     # Android uses i686, but that's remapped at a later stage.
     set(COMPILER_RT_DEFAULT_TARGET_ARCH "i386")
