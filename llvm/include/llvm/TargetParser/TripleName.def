@@ -194,6 +194,7 @@ TRIPLE_VENDOR(SCEI, "scei")
 TRIPLE_VENDOR_ALIAS(SCEI, "sie")
 TRIPLE_VENDOR(SUSE, "suse")
 TRIPLE_VENDOR(Meta, "meta")
+TRIPLE_VENDOR(ProjectSilica, "projectsilica")
 
 #undef TRIPLE_VENDOR
 #undef TRIPLE_VENDOR_ALIAS

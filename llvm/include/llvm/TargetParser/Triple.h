@@ -295,7 +295,8 @@ public:
     OpenEmbedded,
     Intel,
     Meta,
-    LastVendorType = Meta
+    ProjectSilica,
+    LastVendorType = ProjectSilica
   };
   enum OSType {
     UnknownOS,
