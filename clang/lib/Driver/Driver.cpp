@@ -55,6 +55,7 @@
 #include "ToolChains/XCore.h"
 #include "ToolChains/ZOS.h"
 #include "clang/Basic/DiagnosticDriver.h"
+#include "clang/Basic/Silica.h"
 #include "clang/Basic/TargetID.h"
 #include "clang/Basic/Version.h"
 #include "clang/Config/config.h"
@@ -625,6 +626,19 @@ static llvm::Triple computeTargetTriple(const Driver &D, StringRef TargetTriple,
     TargetTriple = A->getValue();
 
   llvm::Triple Target(llvm::Triple::normalize(TargetTriple));
+  const bool Silica = Target.isOSSilica();
+  if (Silica) {
+    if (!isSilicaTarget(Target))
+      D.Diag(diag::err_target_unknown_triple) << Target.str();
+    for (const Arg *A : Args.filtered(options::OPT_m16, options::OPT_m32,
+                                      options::OPT_mx32, options::OPT_miamcu,
+                                      options::OPT_mabi_EQ)) {
+      if (!A->getOption().matches(options::OPT_mabi_EQ) ||
+          StringRef(A->getValue()).starts_with("ilp32"))
+        D.Diag(diag::err_drv_unsupported_opt_for_target)
+            << A->getAsString(Args) << Target.str();
+    }
+  }
 
   // GNU/Hurd's triples should have been -hurd-gnu*, but were historically made
   // -gnu* only, and we can not change this, so we have to detect that case as
@@ -694,9 +708,6 @@ static llvm::Triple computeTargetTriple(const Driver &D, StringRef TargetTriple,
     }
   }
 #endif
-
-  if (Target.isOSSilica() && Target.getVendor() != llvm::Triple::ProjectSilica)
-    D.Diag(diag::err_target_unknown_triple) << Target.str();
 
   // Currently the only architecture supported by *-uefi triples are x86_64.
   if (Target.isUEFI() && Target.getArch() != llvm::Triple::x86_64)
@@ -850,6 +861,8 @@ static llvm::Triple computeTargetTriple(const Driver &D, StringRef TargetTriple,
     }
   }
 
+  if (Silica && !isSilicaTarget(Target))
+    D.Diag(diag::err_target_unknown_triple) << Target.str();
   return Target;
 }
 

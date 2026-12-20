@@ -1,29 +1,29 @@
-// Check default dynamic PIE link on x86_64-projectsilica-silica.
-// RUN: %clang -### %s --target=x86_64-projectsilica-silica --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
-// RUN:   | FileCheck %s --check-prefix=CHECK-X86_64-PIE
-// CHECK-X86_64-PIE: "-cc1" "-triple" "x86_64-projectsilica-silica"
-// CHECK-X86_64-PIE-SAME: "-mrelocation-model" "pic" "-pic-level" "2" "-pic-is-pie"
-// CHECK-X86_64-PIE-SAME: "-target-cpu" "x86-64-v3"
-// CHECK-X86_64-PIE-SAME: "-stack-protector" "2"
-// CHECK-X86_64-PIE: ld.lld
-// CHECK-X86_64-PIE-SAME: "-m" "elf_x86_64"
-// CHECK-X86_64-PIE-SAME: "-z" "max-page-size=4096"
-// CHECK-X86_64-PIE-SAME: "-z" "separate-loadable-segments"
-// CHECK-X86_64-PIE-SAME: "--eh-frame-hdr"
-// CHECK-X86_64-PIE-SAME: "-z" "relro"
-// CHECK-X86_64-PIE-SAME: "-pie"
-// CHECK-X86_64-PIE-SAME: "-z" "now"
-// CHECK-X86_64-PIE-SAME: "-dynamic-linker" "ld-silica.so"
-// CHECK-X86_64-PIE-SAME: "[[SYSROOT:[^"]+]]/lib/Scrt1.o"
-// CHECK-X86_64-PIE-SAME: "[[SYSROOT]]/lib/crti.o"
-// CHECK-X86_64-PIE-NOT: "-lm"
-// CHECK-X86_64-PIE-NOT: "-lpthread"
-// CHECK-X86_64-PIE-SAME: libclang_rt.builtins.a"
-// CHECK-X86_64-PIE-SAME: "-lc"
-// CHECK-X86_64-PIE-SAME: "[[SYSROOT]]/lib/crtn.o"
+// Check default dynamic PIE link on amd64-projectsilica-silica.
+// RUN: %clang -### %s --target=amd64-projectsilica-silica --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN:   | FileCheck %s --check-prefix=CHECK-AMD64-PIE
+// CHECK-AMD64-PIE: "-cc1" "-triple" "amd64-projectsilica-silica"
+// CHECK-AMD64-PIE-SAME: "-mrelocation-model" "pic" "-pic-level" "2" "-pic-is-pie"
+// CHECK-AMD64-PIE-SAME: "-target-cpu" "x86-64-v3"
+// CHECK-AMD64-PIE-SAME: "-stack-protector" "2"
+// CHECK-AMD64-PIE: ld.lld
+// CHECK-AMD64-PIE-SAME: "-m" "elf_x86_64"
+// CHECK-AMD64-PIE-SAME: "-z" "max-page-size=4096"
+// CHECK-AMD64-PIE-SAME: "-z" "separate-loadable-segments"
+// CHECK-AMD64-PIE-SAME: "--eh-frame-hdr"
+// CHECK-AMD64-PIE-SAME: "-z" "relro"
+// CHECK-AMD64-PIE-SAME: "-pie"
+// CHECK-AMD64-PIE-SAME: "-z" "now"
+// CHECK-AMD64-PIE-SAME: "-dynamic-linker" "ld-silica.so"
+// CHECK-AMD64-PIE-SAME: "[[SYSROOT:[^"]+]]/lib/Scrt1.o"
+// CHECK-AMD64-PIE-SAME: "[[SYSROOT]]/lib/crti.o"
+// CHECK-AMD64-PIE-NOT: "-lm"
+// CHECK-AMD64-PIE-NOT: "-lpthread"
+// CHECK-AMD64-PIE-SAME: libclang_rt.builtins.a"
+// CHECK-AMD64-PIE-SAME: "-lc"
+// CHECK-AMD64-PIE-SAME: "[[SYSROOT]]/lib/crtn.o"
 
 // Check Static PIE link (-static-pie).
-// RUN: %clang -### %s --target=x86_64-projectsilica-silica -static-pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN: %clang -### %s --target=amd64-projectsilica-silica -static-pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-STATIC-PIE
 // CHECK-STATIC-PIE: ld.lld
 // CHECK-STATIC-PIE-SAME: "-static" "-pie" "--no-dynamic-linker" "-z" "text"
@@ -33,7 +33,7 @@
 // CHECK-STATIC-PIE-SAME: "[[SYSROOT]]/lib/crtn.o"
 
 // Check C++ driver links libc++, libc++abi, libunwind, compiler-rt, libc, and accepts -stdlib=platform.
-// RUN: %clangxx -### %s --target=x86_64-projectsilica-silica -stdlib=platform --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN: %clangxx -### %s --target=amd64-projectsilica-silica -stdlib=platform --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-CXX
 // CHECK-CXX: "-cc1"
 // CHECK-CXX-SAME: "-internal-isystem" "[[SYSROOT:[^"]+]]/include/c++/v1"
@@ -63,9 +63,9 @@
 // CHECK-RISCV64-SAME: "-dynamic-linker" "ld-silica.so"
 
 // Check predefined macros across all Silica architectures (C and C++): __silica__ and __ELF__, never __linux__ or __unix__.
-// RUN: %clang -dM -E -x c /dev/null --target=x86_64-projectsilica-silica 2>&1 \
+// RUN: %clang -dM -E -x c /dev/null --target=amd64-projectsilica-silica 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-MACROS
-// RUN: %clangxx -dM -E -x c++ /dev/null --target=x86_64-projectsilica-silica 2>&1 \
+// RUN: %clangxx -dM -E -x c++ /dev/null --target=amd64-projectsilica-silica 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-MACROS
 // RUN: %clang -dM -E -x c /dev/null --target=aarch64-projectsilica-silica 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-MACROS
@@ -78,6 +78,21 @@
 // CHECK-MACROS-NOT: __gnu_linux__
 // CHECK-MACROS-NOT: _GNU_SOURCE
 
-// RUN: not %clang --target=x86_64-unknown-silica -fsyntax-only %s 2>&1 | FileCheck %s --check-prefix=BAD-VENDOR
-// RUN: not %clang -cc1 -triple x86_64-unknown-silica -fsyntax-only %s 2>&1 | FileCheck %s --check-prefix=BAD-VENDOR
-// BAD-VENDOR: error: unknown target triple 'x86_64-unknown-silica'
+// RUN: not %clang --target=amd64-unknown-silica -fsyntax-only %s 2>&1 | FileCheck %s --check-prefix=BAD-VENDOR
+// RUN: not %clang -cc1 -triple amd64-unknown-silica -fsyntax-only %s 2>&1 | FileCheck %s --check-prefix=BAD-VENDOR
+// BAD-VENDOR: error: unknown target triple 'amd64-unknown-silica'
+
+// Silica has only LP64 targets. Check the driver, direct frontend and
+// options that would otherwise select a different machine or ABI.
+// RUN: not %clang --target=i686-projectsilica-silica -fsyntax-only %s
+// RUN: not %clang --target=arm-projectsilica-silica -fsyntax-only %s
+// RUN: not %clang --target=riscv32-projectsilica-silica -fsyntax-only %s
+// RUN: not %clang --target=amd64-projectsilica-silica -m32 -fsyntax-only %s
+// RUN: not %clang --target=amd64-projectsilica-silica -mx32 -fsyntax-only %s
+// RUN: not %clang --target=amd64-projectsilica-silica -m16 -fsyntax-only %s
+// RUN: not %clang --target=amd64-projectsilica-silica -miamcu -fsyntax-only %s
+// RUN: not %clang --target=aarch64-projectsilica-silica -mabi=ilp32 -fsyntax-only %s
+// RUN: not %clang --target=riscv64-projectsilica-silica -march=rv32gc -fsyntax-only %s
+// RUN: not %clang -cc1 -triple i686-projectsilica-silica -fsyntax-only %s
+// RUN: not %clang -cc1 -triple riscv32-projectsilica-silica -fsyntax-only %s
+// RUN: not %clang -cc1 -triple amd64-projectsilica-silica-gnux32 -fsyntax-only %s

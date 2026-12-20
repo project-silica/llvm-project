@@ -1,5 +1,5 @@
 # GNU Autoconf config.sub recognition rule for Silica OS targets:
-#   x86_64-projectsilica-silica, aarch64-projectsilica-silica, riscv64-projectsilica-silica
+#   amd64-projectsilica-silica, aarch64-projectsilica-silica, riscv64-projectsilica-silica
 #
 # Apply to upstream Autoconf packages' build-aux/config.sub in the OS-matching
 # case statement (right alongside fuchsia* | managarm*):
@@ -7,7 +7,7 @@
 #   | fuchsia* | managarm* | silica* \
 #
 # Canonical target triples accepted:
-#   x86_64-projectsilica-silica
+#   amd64-projectsilica-silica
 #   aarch64-projectsilica-silica
 #   riscv64-projectsilica-silica
 --- a/config.sub

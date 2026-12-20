@@ -42,6 +42,7 @@
 #include "Targets/Xtensa.h"
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/DiagnosticFrontend.h"
+#include "clang/Basic/Silica.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/TargetParser/Triple.h"
 
@@ -111,7 +112,8 @@ void addCygMingDefines(const LangOptions &Opts, MacroBuilder &Builder) {
 std::unique_ptr<TargetInfo> AllocateTarget(const llvm::Triple &Triple,
                                            const TargetOptions &Opts) {
   llvm::Triple::OSType os = Triple.getOS();
-  if (Triple.isOSSilica() && Triple.getVendor() != llvm::Triple::ProjectSilica)
+  if (Triple.isOSSilica() &&
+      (!isSilicaTarget(Triple) || StringRef(Opts.ABI).starts_with("ilp32")))
     return nullptr;
 
   switch (Triple.getArch()) {
