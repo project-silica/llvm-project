@@ -2,8 +2,8 @@
 
 This repository is Silica's fork of `rust-lang/llvm-project` (LLVM 23.1, pinned
 to the exact base commit used by `project-silica/rust`), adding genuine first-class
-OS support for `Triple::Silica` (`x86_64-unknown-silica`, `aarch64-unknown-silica`,
-`riscv64-unknown-silica`).
+OS support for `Triple::Silica` (`x86_64-projectsilica-silica`, `aarch64-projectsilica-silica`,
+`riscv64-projectsilica-silica`).
 
 ## What Is Implemented
 

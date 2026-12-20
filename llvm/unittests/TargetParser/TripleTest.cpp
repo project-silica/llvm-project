@@ -17,6 +17,19 @@ using namespace llvm;
 
 namespace {
 
+TEST(TripleTest, ProjectSilica) {
+  for (StringRef Arch : {"x86_64", "aarch64", "riscv64"}) {
+    std::string Name = (Arch + "-projectsilica-silica").str();
+    Triple T(Name);
+    EXPECT_EQ(Triple::ProjectSilica, T.getVendor());
+    EXPECT_EQ("projectsilica", Triple::getVendorTypeName(T.getVendor()));
+    EXPECT_TRUE(T.isOSSilica());
+    EXPECT_EQ(Name, Triple::normalize(Name));
+    EXPECT_EQ(Name, Triple::normalize((Arch + "-silica-projectsilica").str()));
+  }
+  EXPECT_EQ(Triple::UnknownVendor, Triple("x86_64-unknown-silica").getVendor());
+}
+
 TEST(TripleTest, BasicParsing) {
   Triple T;
 
