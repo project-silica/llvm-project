@@ -103,6 +103,10 @@ public:
                               const TargetRegisterInfo *TRI,
                               std::vector<CalleeSavedInfo> &CSI) const override;
 
+  /// A function that neither returns nor unwinds need not save the
+  /// callee-saved registers it uses.
+  bool enableCalleeSaveSkip(const MachineFunction &MF) const override;
+
   void determineCalleeSaves(MachineFunction &MF, BitVector &SavedRegs,
                             RegScavenger *RS) const override;
 

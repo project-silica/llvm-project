@@ -3363,6 +3363,16 @@ bool X86FrameLowering::restoreCalleeSavedRegisters(
   return true;
 }
 
+bool X86FrameLowering::enableCalleeSaveSkip(const MachineFunction &MF) const {
+  assert(MF.getFunction().hasFnAttribute(Attribute::NoReturn) &&
+         MF.getFunction().hasFnAttribute(Attribute::NoUnwind) &&
+         !MF.getFunction().hasFnAttribute(Attribute::UWTable));
+
+  // The frame pointer and the base pointer are saved apart from the others.
+  // Windows describes every function's prologue to its unwinder.
+  return !MF.getTarget().getMCAsmInfo().usesWindowsCFI();
+}
+
 void X86FrameLowering::determineCalleeSaves(MachineFunction &MF,
                                             BitVector &SavedRegs,
                                             RegScavenger *RS) const {
