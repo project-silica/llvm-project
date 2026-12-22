@@ -2514,6 +2514,17 @@ void AArch64FrameLowering::determineStackHazardSlot(
   }
 }
 
+bool AArch64FrameLowering::enableCalleeSaveSkip(const MachineFunction &MF) const {
+  assert(MF.getFunction().hasFnAttribute(Attribute::NoReturn) &&
+         MF.getFunction().hasFnAttribute(Attribute::NoUnwind) &&
+         !MF.getFunction().hasFnAttribute(Attribute::UWTable));
+
+  // The frame record is saved apart from the others. Windows and Darwin
+  // describe every function's prologue to their unwinders.
+  const auto &Subtarget = MF.getSubtarget<AArch64Subtarget>();
+  return !Subtarget.isTargetWindows() && !Subtarget.isTargetMachO();
+}
+
 void AArch64FrameLowering::determineCalleeSaves(MachineFunction &MF,
                                                 BitVector &SavedRegs,
                                                 RegScavenger *RS) const {
