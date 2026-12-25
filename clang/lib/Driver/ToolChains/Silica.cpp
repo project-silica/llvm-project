@@ -38,7 +38,14 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const bool HasStaticPIE = Args.hasArg(options::OPT_static_pie);
   const bool HasPieArg = Args.hasArg(options::OPT_pie);
   const bool HasNoPieArg = Args.hasArg(options::OPT_no_pie, options::OPT_nopie);
-  const bool IsStaticPIE = HasStaticPIE || (HasStatic && HasPieArg);
+  // A program carries what it needs unless it is asked to be linked against
+  // shared libraries: there is no directory of them that every program can
+  // read, so such a program starts only where its parent hands them to it.
+  const bool AsksForDynamic =
+      HasPieArg || HasNoPieArg || Args.hasArg(options::OPT_rdynamic);
+  const bool IsStaticPIE =
+      HasStaticPIE || (HasStatic && HasPieArg) ||
+      (!HasStatic && !IsShared && !IsRelocatable && !AsksForDynamic);
   const bool IsStatic = HasStatic && !IsStaticPIE;
   const bool IsPIE =
       !IsShared && !IsRelocatable && !IsStatic &&

@@ -1,5 +1,7 @@
-// Check default dynamic PIE link on amd64-projectsilica-silica.
-// RUN: %clang -### %s --target=amd64-projectsilica-silica --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// Check the dynamic PIE link (-pie, and -rdynamic, which only one has a use for) on amd64-projectsilica-silica.
+// RUN: %clang -### %s --target=amd64-projectsilica-silica -pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN:   | FileCheck %s --check-prefix=CHECK-AMD64-PIE
+// RUN: %clang -### %s --target=amd64-projectsilica-silica -rdynamic --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-AMD64-PIE
 // CHECK-AMD64-PIE: "-cc1" "-triple" "amd64-projectsilica-silica"
 // CHECK-AMD64-PIE-SAME: "-mrelocation-model" "pic" "-pic-level" "2" "-pic-is-pie"
@@ -22,7 +24,10 @@
 // CHECK-AMD64-PIE-SAME: "-lc"
 // CHECK-AMD64-PIE-SAME: "[[SYSROOT]]/lib/crtn.o"
 
-// Check Static PIE link (-static-pie).
+// Check that a program is a static PIE unless it is asked for otherwise:
+// Silica has no directory of shared libraries that every program can read.
+// RUN: %clang -### %s --target=amd64-projectsilica-silica --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN:   | FileCheck %s --check-prefix=CHECK-STATIC-PIE
 // RUN: %clang -### %s --target=amd64-projectsilica-silica -static-pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-STATIC-PIE
 // CHECK-STATIC-PIE: ld.lld
@@ -45,7 +50,7 @@
 // CHECK-CXX-SAME: "-lc"
 
 // Check aarch64-projectsilica-silica sets emulation, Cortex-A53 erratum flag, and dynamic linker.
-// RUN: %clang -### %s --target=aarch64-projectsilica-silica --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN: %clang -### %s --target=aarch64-projectsilica-silica -pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-AARCH64
 // CHECK-AARCH64: "-cc1" "-triple" "aarch64-projectsilica-silica"
 // CHECK-AARCH64: ld.lld
@@ -54,7 +59,7 @@
 // CHECK-AARCH64-SAME: "-dynamic-linker" "ld-silica.so"
 
 // Check riscv64-projectsilica-silica sets emulation and forwards --no-relax.
-// RUN: %clang -### %s --target=riscv64-projectsilica-silica -mno-relax --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
+// RUN: %clang -### %s --target=riscv64-projectsilica-silica -mno-relax -pie --sysroot=%S/Inputs/basic_silica_tree 2>&1 \
 // RUN:   | FileCheck %s --check-prefix=CHECK-RISCV64
 // CHECK-RISCV64: "-cc1" "-triple" "riscv64-projectsilica-silica"
 // CHECK-RISCV64: ld.lld
