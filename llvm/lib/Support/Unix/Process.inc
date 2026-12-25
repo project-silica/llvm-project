@@ -219,8 +219,6 @@ private:
 
 std::error_code Process::FixupStandardFileDescriptors() {
 #if defined(__silica__)
-  // Silica provides capability-scoped stdio descriptors at startup with no
-  // ambient /dev/null device node.
   return std::error_code();
 #else
   int NullFD = -1;
@@ -259,8 +257,6 @@ std::error_code Process::FixupStandardFileDescriptors() {
 
 std::error_code Process::SafelyCloseFileDescriptor(int FD) {
 #if defined(__silica__)
-  // Silica has no POSIX asynchronous signals; close(2) cannot be interrupted by
-  // signal delivery.
   if (::close(FD) < 0)
     return errnoAsErrorCode();
   return std::error_code();

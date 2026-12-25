@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
 #include "Silica.h"
 #include "clang/Config/config.h"
 #include "clang/Driver/CommonArgs.h"
@@ -38,9 +37,6 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const bool HasStaticPIE = Args.hasArg(options::OPT_static_pie);
   const bool HasPieArg = Args.hasArg(options::OPT_pie);
   const bool HasNoPieArg = Args.hasArg(options::OPT_no_pie, options::OPT_nopie);
-  // A program carries what it needs unless it is asked to be linked against
-  // shared libraries: there is no directory of them that every program can
-  // read, so such a program starts only where its parent hands them to it.
   const bool AsksForDynamic =
       HasPieArg || HasNoPieArg || Args.hasArg(options::OPT_rdynamic);
   const bool IsStaticPIE =
@@ -164,7 +160,6 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   addLinkerCompressDebugSectionsOption(TC, Args, CmdArgs);
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
-  // Claim -stdlib= and -pthread so Clang does not warn on C links.
   Args.ClaimAllArgs(options::OPT_stdlib_EQ);
   Args.ClaimAllArgs(options::OPT_pthread);
   Args.ClaimAllArgs(options::OPT_pthreads);
@@ -183,7 +178,6 @@ void tools::silica::Linker::ConstructJob(Compilation &C, const JobAction &JA,
       CmdArgs.push_back("--pop-state");
     }
 
-    // compiler-rt builtins + libunwind
     AddRunTimeLibs(TC, D, CmdArgs, Args);
 
     if (!HasNoLibC)

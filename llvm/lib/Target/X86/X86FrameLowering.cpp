@@ -3368,8 +3368,6 @@ bool X86FrameLowering::enableCalleeSaveSkip(const MachineFunction &MF) const {
          MF.getFunction().hasFnAttribute(Attribute::NoUnwind) &&
          !MF.getFunction().hasFnAttribute(Attribute::UWTable));
 
-  // The frame pointer and the base pointer are saved apart from the others.
-  // Windows describes every function's prologue to its unwinder.
   return !MF.getTarget().getMCAsmInfo().usesWindowsCFI();
 }
 

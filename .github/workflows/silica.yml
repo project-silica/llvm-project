@@ -30,3 +30,7 @@ jobs:
           set -euo pipefail
           build/unittests/TargetParser/TargetParserTests --gtest_color=no | tee "$RUNNER_TEMP/targets"
           grep -F '[       OK ] TripleTest.ProjectSilica ' "$RUNNER_TEMP/targets"
+  rules:
+    uses: project-silica/.github/.github/workflows/rules.yml@main
+    with:
+      paths: silica README.silica.md .github/workflows/silica.yml

@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
 #ifndef LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_SILICA_H
 #define LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_SILICA_H
 
@@ -32,8 +31,8 @@ public:
                     const char *LinkingOutput) const override;
 };
 
-} // end namespace silica
-} // end namespace tools
+}
+}
 
 namespace toolchains {
 
@@ -71,8 +70,6 @@ public:
   const char *getDefaultLinker() const override { return "ld.lld"; }
 
   std::string getDynamicLinker(const llvm::opt::ArgList &) const override {
-    // Silica's capability-scoped rtld loads DT_NEEDED objects strictly from
-    // granted pkgstore Frame capabilities, never ambient filesystem paths.
     return "ld-silica.so";
   }
 
@@ -107,8 +104,8 @@ protected:
   Tool *buildLinker() const override;
 };
 
-} // end namespace toolchains
-} // end namespace driver
-} // end namespace clang
+}
+}
+}
 
-#endif // LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_SILICA_H
+#endif

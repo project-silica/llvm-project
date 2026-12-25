@@ -1,6 +1,3 @@
-# Canonical CMake platform module for Silica OS (CMAKE_SYSTEM_NAME=Silica).
-# Zero Linux/Generic masquerades: targets *-projectsilica-silica directly.
-
 set(SILICA 1)
 set(UNIX 0)
 
@@ -12,8 +9,6 @@ set(CMAKE_SHARED_MODULE_PREFIX "lib")
 set(CMAKE_SHARED_MODULE_SUFFIX ".so")
 set(CMAKE_EXECUTABLE_SUFFIX "")
 
-# Silica's mlibc integrates math, pthreads, dl, and rt directly in libc;
-# there are no dummy libdl/libpthread/libm/librt archives.
 set(CMAKE_DL_LIBS "")
 set(CMAKE_THREAD_LIBS_INIT "")
 set(CMAKE_HAVE_THREADS_LIBRARY 1)
@@ -46,7 +41,6 @@ set(CMAKE_ASM_OUTPUT_EXTENSION ".o")
 set(CMAKE_FIND_LIBRARY_PREFIXES "lib")
 set(CMAKE_FIND_LIBRARY_SUFFIXES ".so" ".a")
 
-# Do not leak host paths into cross-compilation searches.
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

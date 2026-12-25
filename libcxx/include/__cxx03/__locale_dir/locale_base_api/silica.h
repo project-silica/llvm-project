@@ -6,7 +6,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
 #ifndef _LIBCPP___CXX03___LOCALE_LOCALE_BASE_API_SILICA_H
 #define _LIBCPP___CXX03___LOCALE_LOCALE_BASE_API_SILICA_H
 
@@ -15,4 +14,4 @@
 #include <__cxx03/cstdlib>
 #include <__cxx03/cwchar>
 
-#endif // _LIBCPP___CXX03___LOCALE_LOCALE_BASE_API_SILICA_H
+#endif
