@@ -5,20 +5,17 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
 #ifndef LLVM_TARGETPARSER_SILICA_H
 #define LLVM_TARGETPARSER_SILICA_H
 
 #include "llvm/TargetParser/Triple.h"
 
 namespace llvm {
-// Check the spelling as well as the machine. An ISA alias or an environment
-// suffix can select a different ABI or a different runtime directory.
 inline bool isSilicaTarget(const Triple &T) {
   return T.str() == "amd64-projectsilica-silica" ||
          T.str() == "aarch64-projectsilica-silica" ||
          T.str() == "riscv64-projectsilica-silica";
 }
-} // namespace llvm
+}
 
 #endif

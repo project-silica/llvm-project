@@ -2519,8 +2519,6 @@ bool AArch64FrameLowering::enableCalleeSaveSkip(const MachineFunction &MF) const
          MF.getFunction().hasFnAttribute(Attribute::NoUnwind) &&
          !MF.getFunction().hasFnAttribute(Attribute::UWTable));
 
-  // The frame record is saved apart from the others. Windows and Darwin
-  // describe every function's prologue to their unwinders.
   const auto &Subtarget = MF.getSubtarget<AArch64Subtarget>();
   return !Subtarget.isTargetWindows() && !Subtarget.isTargetMachO();
 }

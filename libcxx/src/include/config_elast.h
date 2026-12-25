@@ -28,7 +28,7 @@
 #elif defined(__NuttX__)
 // No _LIBCPP_ELAST needed on NuttX
 #elif defined(__Fuchsia__) || defined(__silica__)
-// No _LIBCPP_ELAST needed on Fuchsia or Silica
+// No _LIBCPP_ELAST needed on Fuchsia
 #elif defined(__wasi__)
 // No _LIBCPP_ELAST needed on WASI
 #elif defined(__EMSCRIPTEN__)

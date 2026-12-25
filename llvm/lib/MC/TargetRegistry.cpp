@@ -132,8 +132,6 @@ const Target *TargetRegistry::lookupTarget(StringRef ArchName,
 
     TheTarget = &*I;
     if (TheTriple.isOSSilica()) {
-      // A backend override must agree with the declared port. Preserve the
-      // canonical spelling, which also selects the installed runtime.
       if (!isSilicaTarget(TheTriple) || !I->ArchMatchFn(TheTriple.getArch())) {
         Error = "requested backend incompatible with Silica triple " + TheTriple.str();
         return nullptr;

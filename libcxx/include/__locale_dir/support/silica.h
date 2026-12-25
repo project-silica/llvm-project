@@ -5,13 +5,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
-
 #ifndef _LIBCPP___LOCALE_DIR_SUPPORT_SILICA_H
 #define _LIBCPP___LOCALE_DIR_SUPPORT_SILICA_H
 
 #include <__config>
 #include <__utility/forward.h>
-#include <clocale> // uselocale & friends
+#include <clocale>
 #include <cstdio>
 #include <cstdlib>
 #include <cwchar>
@@ -38,9 +37,6 @@ struct __locale_guard {
   __locale_guard& operator=(__locale_guard const&) = delete;
 };
 
-//
-// Locale management
-//
 #define _LIBCPP_COLLATE_MASK LC_COLLATE_MASK
 #define _LIBCPP_CTYPE_MASK LC_CTYPE_MASK
 #define _LIBCPP_MONETARY_MASK LC_MONETARY_MASK
@@ -74,9 +70,6 @@ inline _LIBCPP_HIDE_FROM_ABI const char* __get_locale_encoding(__locale_t __loc)
   return ::nl_langinfo_l(CODESET, __loc);
 }
 
-//
-// Other functions
-//
 inline _LIBCPP_HIDE_FROM_ABI decltype(MB_CUR_MAX) __mb_len_max(__locale_t __loc) {
   __locale_guard __current(__loc);
   return MB_CUR_MAX;
@@ -122,8 +115,8 @@ __mbsrtowcs(wchar_t* __dest, const char** __src, size_t __len, mbstate_t* __ps, 
   __locale_guard __current(__loc);
   return ::mbsrtowcs(__dest, __src, __len, __ps);
 }
-#  endif // _LIBCPP_HAS_WIDE_CHARACTERS
-#endif   // _LIBCPP_BUILDING_LIBRARY
+#  endif
+#endif
 
 _LIBCPP_DIAGNOSTIC_PUSH
 _LIBCPP_CLANG_DIAGNOSTIC_IGNORED("-Wgcc-compat")
@@ -131,7 +124,7 @@ _LIBCPP_GCC_DIAGNOSTIC_IGNORED("-Wformat-nonliteral")
 #ifdef _LIBCPP_COMPILER_CLANG_BASED
 #  define _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(...) _LIBCPP_ATTRIBUTE_FORMAT(__VA_ARGS__)
 #else
-#  define _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(...) /* nothing */
+#  define _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(...)
 #endif
 
 template <class... _Args>
@@ -149,10 +142,10 @@ _LIBCPP_HIDE_FROM_ABI _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT(__printf__, 3, 4) int __
 _LIBCPP_DIAGNOSTIC_POP
 #undef _LIBCPP_VARIADIC_ATTRIBUTE_FORMAT
 
-} // namespace __locale
+}
 _LIBCPP_END_NAMESPACE_STD
 
 #include <__locale_dir/support/no_locale/characters.h>
 #include <__locale_dir/support/no_locale/strtonum.h>
 
-#endif // _LIBCPP___LOCALE_DIR_SUPPORT_SILICA_H
+#endif

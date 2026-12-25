@@ -579,7 +579,6 @@ static bool is_local_impl(struct STATVFS &Vfs) {
   // conservative answer.
   return false;
 #elif defined(__silica__)
-  // Every file system is served on the machine itself.
   return true;
 #else
   return !!(STATVFS_F_FLAG(Vfs) & MNT_LOCAL);
@@ -717,7 +716,6 @@ static void expandTildeExpr(SmallVectorImpl<char> &Path) {
   // This is a string of the form ~username/, look up this user's entry in the
   // password database.
 #ifdef __silica__
-  // Silica has no POSIX user database (/etc/passwd); leave ~username unexpanded.
   return;
 #else
   std::unique_ptr<char[]> Buf;
@@ -1334,8 +1332,6 @@ Expected<size_t> readNativeFileSlice(file_t FD, MutableArrayRef<char> Buf,
 }
 
 #if defined(__silica__)
-// A lock is on the whole file, backed by a kernel Notification on Silica
-// (zero clock-polling loops).
 static int lockOperation(LockKind Kind) {
   return Kind == LockKind::Exclusive ? LOCK_EX : LOCK_SH;
 }
@@ -1652,8 +1648,6 @@ static const char *getEnvTempDir() {
 
 static const char *getDefaultTempDir(bool ErasedOnReboot) {
 #if defined(__silica__)
-  // Silica has no ambient /tmp or /var/tmp namespace; callers must pass a
-  // granted temporary directory via TMPDIR/TMP/TEMP/TEMPDIR.
   (void)ErasedOnReboot;
   return "";
 #else

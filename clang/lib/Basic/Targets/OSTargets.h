@@ -916,7 +916,6 @@ public:
   }
 };
 
-// Silica Target
 template <typename Target>
 class LLVM_LIBRARY_VISIBILITY SilicaTargetInfo : public OSTargetInfo<Target> {
 protected:

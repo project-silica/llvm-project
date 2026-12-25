@@ -1,6 +1,3 @@
-# Meson cross-file template for aarch64-projectsilica-silica.
-# Substitute @LLVM_BIN@ and @SYSROOT@ via tools/toolchain.sh.
-
 [binaries]
 c = ['@LLVM_BIN@/clang', '--target=aarch64-projectsilica-silica', '--sysroot=@SYSROOT@']
 cpp = ['@LLVM_BIN@/clang++', '--target=aarch64-projectsilica-silica', '--sysroot=@SYSROOT@']
