@@ -1,36 +1,25 @@
 name: Silica
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
   check:
-    name: check / pre-merge
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Configure the three Silica architectures
-        run: |
-          cmake -G Ninja -S llvm -B build -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-            -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD='X86;AArch64;RISCV' \
-            -DLLVM_INCLUDE_TESTS=ON -DLLVM_INCLUDE_BENCHMARKS=OFF
-      - name: Compile Silica driver and target selection
-        run: |
-          ninja -C build TargetParserTests \
-            tools/clang/lib/Basic/CMakeFiles/obj.clangBasic.dir/Targets.cpp.o \
-            tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/Driver.cpp.o \
-            tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/ToolChains/Silica.cpp.o
-      - name: Run LLVM target parser suite
-        run: |
-          set -euo pipefail
-          build/unittests/TargetParser/TargetParserTests --gtest_color=no | tee "$RUNNER_TEMP/targets"
-          grep -F '[       OK ] TripleTest.ProjectSilica ' "$RUNNER_TEMP/targets"
-  rules:
-    uses: project-silica/.github/.github/workflows/rules.yml@main
+    uses: project-silica/.github/.github/workflows/alone.yml@main
     with:
-      paths: silica README.silica.md .github/workflows/silica.yml
+      repo: llvm-project
+      first: |
+        built=$RUNNER_TEMP/llvm
+        cmake -G Ninja -S llvm -B "$built" -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+          -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD='X86;AArch64;RISCV' \
+          -DLLVM_INCLUDE_TESTS=ON -DLLVM_INCLUDE_BENCHMARKS=OFF
+        ninja -C "$built" TargetParserTests \
+          tools/clang/lib/Basic/CMakeFiles/obj.clangBasic.dir/Targets.cpp.o \
+          tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/Driver.cpp.o \
+          tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/ToolChains/Silica.cpp.o
+        "$built/unittests/TargetParser/TargetParserTests" --gtest_color=no | tee "$RUNNER_TEMP/targets"
+        grep -F '[       OK ] TripleTest.ProjectSilica ' "$RUNNER_TEMP/targets"
