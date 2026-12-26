@@ -1,9 +1,6 @@
 ; RUN: llc < %s -mtriple=riscv64 -mattr=+m,+a,+f,+d,+c -target-abi=lp64d | FileCheck %s
 ; RUN: llc < %s -mtriple=riscv64-projectsilica-silica -mattr=+m,+a,+f,+d,+c -target-abi=lp64d | FileCheck %s
 
-; A function that neither returns nor unwinds saves no register for its
-; caller. The frame pointer it was asked to keep still links the frames.
-
 declare i64 @value()
 declare void @use(i64, i64)
 

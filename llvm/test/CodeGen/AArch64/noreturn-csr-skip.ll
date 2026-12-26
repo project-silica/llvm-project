@@ -1,9 +1,6 @@
 ; RUN: llc < %s -mtriple=aarch64-unknown-none | FileCheck %s
 ; RUN: llc < %s -mtriple=aarch64-projectsilica-silica | FileCheck %s
 
-; A function that neither returns nor unwinds saves no register for its
-; caller. The frame pointer it was asked to keep still links the frames.
-
 declare i64 @value()
 declare void @use(i64, i64)
 
